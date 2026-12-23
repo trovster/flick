@@ -37,11 +37,11 @@ function graph(pen: Pen) {
 }
 
 const STORIES = [
-  'Witnesses in the classroom described a high, hopeful arc on Tuesday, a brush with the rim and then a round of applause from the caretaker, who had only come in to empty the bin.',
-  'It was going in until the window opened, said a spokesperson for the paper, which began the day as a shopping list. The window has declined to apologise.',
-  'Experts advise a relaxed wrist and a careful look at the curtains. Allow for the breeze, they warn, and then allow for it a little more.',
-  'The desk fan in the staff room turned its head slowly from side to side when asked for a comment. Friends say that it has always been like that.',
-  'Outlook: blustery indoors, with gusts near the windows and a draught along the corridor in the afternoon. Chance of a second throw, one hundred per cent.',
+  'Witnesses in the canteen described a low, hopeful bounce on Tuesday, a brush with a water jug and then a round of applause from the dinner staff, who had only come out to wipe the tables.',
+  'It was going in until the custard, said a spokesperson for the paper, which began the day as a shopping list. The custard has declined to apologise.',
+  'Experts advise a relaxed finger and a careful look at the trays. Allow for the roll, they warn, and then allow for it a little more.',
+  'Two juice boxes were knocked over during second sitting. Both have since been stood up again and are said to be comfortable.',
+  'Outlook: mostly level, with gaps between the tables and a patch of milk moving in on Thursday. Chance of a second helping, one hundred per cent.',
 ]
 function news(pen: Pen, page: number) {
   const serif = 'Georgia, "Times New Roman", serif', ink = '#3d3a36', random = mulberry32(page + 4)
@@ -63,18 +63,18 @@ function news(pen: Pen, page: number) {
   }
   pen.fillStyle = ink; pen.textAlign = 'center'
   const [title, headline, second] = page
-    ? ['Sport', 'Eight in a row, says pupil', 'Caretaker “has seen better”']
-    : ['The Daily Crumple', 'Local ball just misses bin', '“It was the wind,” says thrower']
+    ? ['Sport', 'Down in one, says pupil', 'Dinner staff “have seen better”']
+    : ['The Lunch Times', 'Ball just misses juice box', '“It was the custard,” says flicker']
   text(title, WIDE / 2, 22, page ? 15 : 19, 'bold')
   line(pen, 10, 27, WIDE - 10, 27, ink, 0.6); line(pen, 10, 33, WIDE - 10, 33, ink, 0.3)
-  text('Late afternoon edition  ·  Free to anyone who can throw it', WIDE / 2, 31.3, 2.8, 'italic')
+  text('Second sitting edition  ·  Free to anyone who can flick it', WIDE / 2, 31.3, 2.8, 'italic')
   text(headline, WIDE / 2, 50, 15, 'bold')
   text(second, WIDE / 2, 59, 6, 'italic')
-  // A picture made of dots: a ball on its way to a bin.
+  // A picture made of dots: a ball on its way between two juice boxes.
   const left = page ? 78 : 10, right = left + 122, top = 66, bottom = 146
   for (let y = top; y < bottom; y += 1.5) for (let x = left + (Math.round(y / 1.5) % 2) * 0.75; x < right; x += 1.5) {
-    const u = x - left, v = y - top, away = Math.hypot(u - 44, v - 24), slope = (v - 34) * 0.12, bin = v > 34 && v < 72 && u > 78 + slope && u < 108 - slope, arc = Math.abs(v - 24 - (u - 44) ** 2 * 0.03) < 1.2 && u < 34 && Math.floor(u / 5) % 2
-    const tone = away < 10 ? 0.06 + Math.max(0, (u - 44 + v - 24) / 28) + (Math.floor(u * 0.6 - v * 0.9) % 4 ? 0 : 0.2) : bin ? 0.75 + 0.2 * Math.sin((u + v) * 1.2) * Math.sin((u - v) * 1.2) : arc ? 0.8 : v > 68 ? 0.5 : 0.22 + v * 0.0014
+    const u = x - left, v = y - top, away = Math.hypot(u - 44, v - 24), box = v > 36 && v < 70 && (u > 64 && u < 78 || u > 100 && u < 114), arc = Math.abs(v - 24 - (u - 44) ** 2 * 0.03) < 1.2 && u < 34 && Math.floor(u / 5) % 2
+    const tone = away < 10 ? 0.06 + Math.max(0, (u - 44 + v - 24) / 28) + (Math.floor(u * 0.6 - v * 0.9) % 4 ? 0 : 0.2) : box ? (v > 45 && v < 60 ? 0.5 : 0.9) : arc ? 0.8 : v > 68 ? 0.5 : 0.22 + v * 0.0014
     pen.beginPath(); pen.arc(x, y, 0.82 * Math.sqrt(Math.min(1, tone)), 0, 7); pen.fill()
   }
   const beside = page ? 10 : 138
@@ -82,7 +82,7 @@ function news(pen: Pen, page: number) {
   for (let i = 0; i < 3; i++) column(10 + i * 65, 156, 218, 60)
   line(pen, 10, 222, WIDE - 10, 222, ink, 0.4)
   pen.textAlign = 'left'
-  text(page ? 'Paper beats scissors, study finds' : 'Weather: calm, indoors', 10, 231, 7.5, 'bold')
+  text(page ? 'Peas roll further, study finds' : 'Weather: custard, later', 10, 231, 7.5, 'bold')
   for (let i = 0; i < 3; i++) column(10 + i * 65, 238, 290, 60)
 }
 

@@ -1,12 +1,12 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 
-/** Steps of a throw that it can hold: five seconds. */
+/** Steps of a flick that it can hold: five seconds. */
 const LONG = 300
 /** Half its width, as a share of how far away it is, so that it looks the same all the way along. */
 const WIDE = 0.0026
 const along = new Vector3(), side = new Vector3()
 
-/** The solid white line that a throw leaves along its arc. It stays, faintly, until the next one. */
+/** The solid white line that a flick leaves behind it. It stays, faintly, until the next one. */
 export class Trail {
   readonly mesh: Mesh<BufferGeometry, MeshBasicMaterial>
   private points: Vector3[] = []
@@ -19,7 +19,7 @@ export class Trail {
     this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = 4
   }
   clear() { this.points.length = 0; this.mesh.visible = false }
-  /** Adds where the ball is now. Call it once for each step of the throw. */
+  /** Adds where the ball is now. Call it once for each step of the flick. */
   add(x: number, y: number, z: number) {
     const last = this.points.at(-1)
     if (this.points.length < LONG && !(last && Math.hypot(last.x - x, last.y - y, last.z - z) < 0.004)) this.points.push(new Vector3(x, y, z))
@@ -33,7 +33,7 @@ export class Trail {
     for (let i = 0; i < n; i++) {
       const p = points[i]!
       along.copy(points[Math.min(i + 1, n - 1)]!).sub(points[Math.max(i - 1, 0)]!); side.copy(eye).sub(p)
-      // It starts as a point at your hand.
+      // It starts as a point.
       side.cross(along).normalize().multiplyScalar(eye.distanceTo(p) * WIDE * Math.min(1, i / 6))
       position.setXYZ(i * 2, p.x + side.x, p.y + side.y, p.z + side.z); position.setXYZ(i * 2 + 1, p.x - side.x, p.y - side.y, p.z - side.z)
     }

@@ -1,4 +1,4 @@
-const ARROWS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] } as Record<string, [number, number]>
+const ARROWS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 } as Record<string, number>
 /** Milliseconds before letting go that say whether the finger was still moving. */
 const JUST = 90
 
@@ -16,17 +16,22 @@ export interface Actions {
   release(speed: number): void
   /** The press was taken away, by a phone call or by switching window. */
   cancel(): void
-  throw(): void
+  /** The space bar goes down, and comes up. */
+  charge(): void
+  loose(): void
+  /** Escape gives up on a flick, or pauses. */
+  escape(): void
   pause(): void
   mute(): void
   photo(): void
-  way(): void
+  restart(): void
   again(): void
 }
 
 /** One finger or the mouse, and the keys. */
 export class Input {
   private keys = new Set<string>()
+  private space = false
   private pointer?: number
   private trace: Moment[] = []
   private act: Actions
@@ -34,17 +39,17 @@ export class Input {
 
   constructor(surface: HTMLElement, act: Actions) {
     this.act = act
-    const options = { signal: this.controller.signal }, once = { KeyP: act.pause, Escape: act.pause, KeyM: act.mute, KeyC: act.photo, KeyF: act.way, KeyN: act.again } as Record<string, () => void>
+    const options = { signal: this.controller.signal }, once = { KeyP: act.pause, Escape: act.escape, KeyM: act.mute, KeyC: act.photo, KeyR: act.restart, KeyN: act.again } as Record<string, () => void>
     addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (once[e.code]) { if (!e.repeat) once[e.code]!() }
       // The arrows and the space bar already work the choices and whichever button has the focus.
       else if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) && (ARROWS[e.code] || e.code === 'Space')) {
         e.preventDefault()
-        if (e.code !== 'Space') this.keys.add(e.code); else if (!e.repeat) act.throw()
+        if (e.code !== 'Space') this.keys.add(e.code); else if (!e.repeat) { this.space = true; act.charge() }
       }
     }, options)
-    addEventListener('keyup', e => this.keys.delete(e.code), options)
+    addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code === 'Space' && this.space) { this.space = false; act.loose() } }, options)
     addEventListener('blur', () => this.drop(), options)
     document.addEventListener('visibilitychange', () => document.hidden && this.drop(), options)
 
@@ -66,9 +71,9 @@ export class Input {
     // iPad Safari ignores user-scalable=no.
     for (const type of ['gesturestart', 'gesturechange']) document.addEventListener(type, e => e.preventDefault(), { ...options, passive: false })
   }
-  /** Which way the arrow keys are held: right and up are positive. */
-  get arrows(): [number, number] { return [...this.keys].reduce<[number, number]>(([x, y], k) => [x + ARROWS[k]![0], y + ARROWS[k]![1]], [0, 0]) }
+  /** Which way the arrow keys are held. Right is positive. */
+  get arrows() { return [...this.keys].reduce((x, k) => x + ARROWS[k]!, 0) }
   /** Lets go of everything. */
-  drop() { this.keys.clear(); if (this.pointer !== undefined) { this.pointer = undefined; this.act.cancel() } }
+  drop() { this.keys.clear(); if (this.space || this.pointer !== undefined) { this.space = false; this.pointer = undefined; this.act.cancel() } }
   dispose() { this.controller.abort() }
 }

@@ -72,7 +72,6 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
   .make h1 img { width: min(34vh, 300px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .done { justify-items: end; } .done .panel { padding: 12px 16px 14px; } .done h2 { font-size: 21px; } .done p { font-size: 15px; }
   .make { padding-block: 8px; }
   .make header { position: absolute; left: calc(66px + var(--left)); top: calc(10px + var(--top)); width: auto; }
   .make h1 img { width: 108px; }
@@ -106,9 +105,13 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
 .done { position: absolute; inset: auto calc(12px + var(--right)) calc(14px + var(--bottom)) calc(12px + var(--left)); display: grid; justify-items: center; pointer-events: none; opacity: 0; visibility: hidden; translate: 0 14px; transition: opacity 0.3s, translate 0.3s, visibility 0s 0.3s; }
 [data-state='done'] .done { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
 .done .panel { pointer-events: auto; width: min(100%, 400px); padding: 18px 20px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
-.done :is(h2, p) { grid-column: 1 / -1; }
+.done :is(h2, p, #change) { grid-column: 1 / -1; }
 .done h2 { font-size: 26px; line-height: 1.15; font-weight: 600; }
 .done p { font-size: 17px; margin-bottom: 4px; }
+.done button { padding: 0 10px; white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .done { justify-items: end; } .done .panel { max-width: 100%; padding: 12px 16px 14px; width: auto; grid-template-columns: repeat(3, auto); } .done #change { grid-column: auto; } .done h2 { font-size: 21px; } .done p { font-size: 15px; } .done button { padding: 0 18px; }
+}
 
 .paused { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(16px + var(--top)) calc(16px + var(--right)) calc(16px + var(--bottom)) calc(16px + var(--left)); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
 [data-state='paused'] .paused { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -118,6 +121,8 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
 .paused dl div:not(.mouse) { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; }
 @media (hover: hover) and (pointer: fine) { .paused dl div.mouse { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; } .touched .paused dl div.mouse { display: none; } }
 .paused dt { font-weight: 600; white-space: nowrap; }
+/* A key stays on the same line as what it does. */
+.paused dd span { white-space: nowrap; }
 kbd { display: inline-block; min-width: 1.7em; padding: 0 0.4em; border: 1px solid rgb(255 248 232 / 0.5); border-radius: 6px; font: inherit; font-size: 0.88em; text-align: center; }
 @media (max-height: 460px) { .paused .panel { padding: 14px 20px; gap: 8px; } .paused h2 { font-size: 20px; } .paused dl { margin: 0 0 4px; gap: 3px; font-size: 14px; } .paused .panel > button { min-height: 44px; } }
 

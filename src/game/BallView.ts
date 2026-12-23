@@ -1,7 +1,7 @@
-import { BackSide, BufferAttribute, BufferGeometry, FrontSide, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three'
+import { BackSide, BufferAttribute, BufferGeometry, FrontSide, Group, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three'
 import type { Texture } from 'three'
 import { RADIUS } from '../sim/Ball.ts'
-import type { Ball } from '../sim/Ball.ts'
+import type { Vec } from '../sim/Days.ts'
 import { lerp, mulberry32, smooth } from '../sim/Noise.ts'
 import { texture } from './Papers.ts'
 import type { PaperId } from './Papers.ts'
@@ -69,12 +69,11 @@ class Sheet {
   }
 }
 
-const turn = new Quaternion(), flat = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2), axis = new Vector3(), place = new Vector3(), one = new Vector3(1, 1, 1), matrix = new Matrix4()
-/** How a ball that has turned about its axis is lying. A sheet starts with its top edge towards the bin. */
-export const lying = (ball: Pick<Ball, 'axis' | 'turned'>) => turn.setFromAxisAngle(axis.set(...ball.axis).normalize(), ball.turned).multiply(flat)
-export { flat }
+const turn = new Quaternion(), about = new Vector3()
+/** The sheet starts with its top edge towards the goal. */
+const FLAT = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2)
 
-/** The sheet in front of you, and then the ball you throw. */
+/** The sheet in front of you, and then the ball you flick. */
 export class BallView {
   readonly root = new Group()
   private sheet = new Sheet(24, 34)
@@ -92,25 +91,10 @@ export class BallView {
   setPaper(id: PaperId) {
     for (const [material, back] of [[this.front, false], [this.back, true]] as const) { material.map?.dispose(); material.map = texture(id, back) as Texture; material.needsUpdate = true }
   }
-  get map() { return this.front.map }
   crumple(t: number) { if (t !== this.rough) this.low = this.sheet.crumple(this.rough = t) }
+  /** Lies it flat again, ready to crumple. */
+  flatten() { this.root.quaternion.copy(FLAT); this.crumple(0) }
+  /** Turns it over about an axis, from however it's lying. */
+  roll(axis: Vec, angle: number) { if (angle) this.root.quaternion.premultiply(turn.setFromAxisAngle(about.set(...axis).normalize(), angle)) }
   dispose() { this.root.removeFromParent(); this.sheet.geometry.dispose(); for (const m of [this.front, this.back]) { m.map?.dispose(); m.dispose() } }
-}
-
-/** Every ball that has already been thrown, drawn together. */
-export class Litter {
-  readonly mesh: InstancedMesh<BufferGeometry, MeshLambertMaterial>
-  constructor(most: number) {
-    const sheet = new Sheet(13, 14)
-    sheet.crumple(1)
-    this.mesh = new InstancedMesh(sheet.geometry, new MeshLambertMaterial({ flatShading: true, shadowSide: 2 }), most)
-    this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.count = 0
-  }
-  setPaper(map: Texture | null) { this.mesh.material.map = map; this.mesh.material.needsUpdate = true }
-  draw(balls: Ball[], between: number) {
-    this.mesh.count = balls.length
-    balls.forEach((ball, i) => this.mesh.setMatrixAt(i, matrix.compose(place.set(...ball.was).lerp(axis.set(...ball.p), ball.asleep ? 1 : between), lying(ball), one)))
-    this.mesh.instanceMatrix.needsUpdate = true
-  }
-  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.dispose() }
 }

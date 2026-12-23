@@ -1,7 +1,7 @@
 import './style.css'
 import { Game } from './game/Game.ts'
 import { PAPER_IDS } from './game/Papers.ts'
-import { ZONE_IDS } from './sim/Zones.ts'
+import { DAY_IDS } from './sim/Days.ts'
 
 declare global {
   interface Window {
@@ -25,17 +25,14 @@ if ((navigator as Navigator & { standalone?: boolean }).standalone) {
   addEventListener('load', fit)
 }
 
-// ?zone=corridor, ?paper=graph and ?throw=flick choose for you, ?wind=1 holds the wind at full strength, ?at=throw skips the opening, ?touch shows the touch
-// controls and ?stats the numbers.
+// ?day=thursday and ?paper=graph choose for you, ?at=flick skips the opening and ?at=goal the rest of the tables too, ?touch shows the touch controls and
+// ?stats the numbers.
 const params = new URLSearchParams(location.search), app = document.getElementById('app')!
 const pick = <T extends string>(key: string, from: readonly T[]) => from.find(id => id === params.get(key))
 try {
   // The newspaper is drawn with this font, or one like it.
   await Promise.race([document.fonts.load('600 16px Outfit'), new Promise(done => setTimeout(done, 1500))])
-  const wind = params.has('wind') ? Number(params.get('wind')) : NaN
-  const game = new Game(app, {
-    zone: pick('zone', ZONE_IDS), paper: pick('paper', PAPER_IDS), way: pick('throw', ['drag', 'flick'] as const), wind: wind >= 0 && wind <= 1 ? wind : undefined, at: pick('at', ['throw'] as const), stats: params.has('stats'),
-  })
+  const game = new Game(app, { day: pick('day', DAY_IDS), paper: pick('paper', PAPER_IDS), at: pick('at', ['flick', 'goal'] as const), stats: params.has('stats') })
   if (import.meta.env.DEV) Object.assign(window, { game })
   if (import.meta.hot) import.meta.hot.dispose(() => game.dispose())
 } catch (error) {
