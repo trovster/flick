@@ -107,7 +107,7 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
 .done .panel { pointer-events: auto; width: min(100%, 400px); padding: 18px 20px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
 .done :is(h2, p, #change) { grid-column: 1 / -1; }
 .done h2 { font-size: 26px; line-height: 1.15; font-weight: 600; }
-.done p { font-size: 17px; margin-bottom: 4px; }
+.done p { font-size: 17px; margin-bottom: 4px; text-wrap: balance; }
 .done button { padding: 0 10px; white-space: nowrap; }
 @media (orientation: landscape) and (max-height: 520px) {
   .done { justify-items: end; } .done .panel { max-width: 100%; padding: 12px 16px 14px; width: auto; grid-template-columns: repeat(3, auto); } .done #change { grid-column: auto; } .done h2 { font-size: 21px; } .done p { font-size: 15px; } .done button { padding: 0 18px; }

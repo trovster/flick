@@ -73,8 +73,8 @@ function news(pen: Pen, page: number) {
   // A picture made of dots: a ball on its way between two juice boxes.
   const left = page ? 78 : 10, right = left + 122, top = 66, bottom = 146
   for (let y = top; y < bottom; y += 1.5) for (let x = left + (Math.round(y / 1.5) % 2) * 0.75; x < right; x += 1.5) {
-    const u = x - left, v = y - top, away = Math.hypot(u - 44, v - 24), box = v > 36 && v < 70 && (u > 64 && u < 78 || u > 100 && u < 114), arc = Math.abs(v - 24 - (u - 44) ** 2 * 0.03) < 1.2 && u < 34 && Math.floor(u / 5) % 2
-    const tone = away < 10 ? 0.06 + Math.max(0, (u - 44 + v - 24) / 28) + (Math.floor(u * 0.6 - v * 0.9) % 4 ? 0 : 0.2) : box ? (v > 45 && v < 60 ? 0.5 : 0.9) : arc ? 0.8 : v > 68 ? 0.5 : 0.22 + v * 0.0014
+    const u = x - left, v = y - top, away = Math.hypot(u - 44, v - 24), box = v > 36 && v < 70 && (u > 64 && u < 78 || u > 100 && u < 114) || v > 27 && v <= 36 && (Math.abs(u - 71) < 1.6 || Math.abs(u - 107) < 1.6), arc = Math.abs(v - 24 - (u - 44) ** 2 * 0.03) < 1.2 && u < 34 && Math.floor(u / 5) % 2
+    const tone = away < 10 ? 0.06 + Math.max(0, (u - 44 + v - 24) / 28) + (Math.floor(u * 0.6 - v * 0.9) % 4 ? 0 : 0.2) : box ? (v > 47 && v < 53 ? 0.05 : 0.95) : arc ? 0.8 : v > 68 ? 0.5 : 0.22 + v * 0.0014
     pen.beginPath(); pen.arc(x, y, 0.82 * Math.sqrt(Math.min(1, tone)), 0, 7); pen.fill()
   }
   const beside = page ? 10 : 138
