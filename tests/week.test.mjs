@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict'
+import { after, test } from 'node:test'
+import { WHO, aiming } from './aim.mjs'
+import { modules } from './harness.mjs'
+
+const { server, result: [Days, Ball, Play, Noise] } = await modules(['sim/Days', 'sim/Ball', 'sim/Play', 'sim/Noise'])
+after(() => server.close())
+const median = (day, px, most) => { const { game } = aiming({ Ball, Days, Noise, Play }), n = Array.from({ length: 9 }, () => game(day, px).flicks).sort((a, b) => a - b); assert.ok(n[8] <= most, `${day.name}: ${n}`); return n[4] }
+
+test('every day can be won by a careful player within 8 flicks and a casual one within 12, and Friday is harder than Monday', () => {
+  const careful = Object.values(Days.DAYS).map(day => median(day, WHO.careful, 8)), casual = Object.values(Days.DAYS).map(day => median(day, WHO.casual, 12))
+  assert.ok(careful[4] > careful[0] && casual[4] > casual[0], `${careful} | ${casual}`)
+})
