@@ -16,7 +16,7 @@ const HATCH = { from: -2.5, to: 0.5, foot: 1, top: 2.15 }
 const SUN = new Vector3(-0.62, 0.98, -0.8).normalize()
 
 /** Brick to waist height, mint above and a cream rail between, with the windows and the hatch cut out. */
-function shell() {
+function shell(closed?: boolean) {
   const s = new Shapes(), out = 0.25, top = RAIL + 0.07
   s.box([X0, X1, 0, RAIL, -Z - out, -Z], C.brick).box([X0, X1, RAIL, top, -Z - out, -Z + 0.025], C.cream).box([X0, X1, top, SILL, -Z - out, -Z], C.mint).box([X0, X1, LINTEL, HIGH, -Z - out, -Z], C.mint)
   const edges = [X0, ...WINDOWS.flat(), X1]
@@ -32,10 +32,12 @@ function shell() {
   s.box([X1, X1 + out, top, HIGH, -Z, from], C.mintDark).box([X1, X1 + out, top, HIGH, to, Z], C.mintDark).box([X1, X1 + out, head, HIGH, from, to], C.mintDark)
   // The kitchen behind it, with pans on a shelf, and the counter.
   s.box([X1 + 1.1, X1 + 1.2, 0, HIGH, from - 1, to + 1], '#c4ddd2').box([X1 + 0.8, X1 + 1.1, 1.72, 1.75, from, to], C.steel)
-  for (let i = 0; i < 6; i++) { const z = from + 0.3 + i * 0.48, r = 0.13 + (i % 3) * 0.02; s.drum([X1 + 0.93, 1.75, z], r, r, 0.16 + (i % 2) * 0.08, i % 2 ? '#8fb5ad' : '#dfe5e2', 12).box([X1 + 0.7, X1 + 0.82, 1.84, 1.86, z - 0.012, z + 0.012], C.slate) }
+  // At the weekend the shutter is down.
+  if (closed) for (let y = foot, i = 0; y < head - 0.01; y += 0.115, i++) s.box([X1 - 0.03, X1, y, Math.min(head, y + 0.108), from, to], i % 2 ? '#c9d6d0' : '#d6e0da').box([X1 - 0.02, X1, y, Math.min(head, y + 0.115), from, to], C.steel)
+  else for (let i = 0; i < 6; i++) { const z = from + 0.3 + i * 0.48, r = 0.13 + (i % 3) * 0.02; s.drum([X1 + 0.93, 1.75, z], r, r, 0.16 + (i % 2) * 0.08, i % 2 ? '#8fb5ad' : '#dfe5e2', 12).box([X1 + 0.7, X1 + 0.82, 1.84, 1.86, z - 0.012, z + 0.012], C.slate) }
   s.box([X1 - 0.34, X1 + 0.5, foot - 0.05, foot, from - 0.08, to + 0.08], C.cream, '#fbf3dd').box([X1 - 0.02, X1, RAIL - 0.12, foot - 0.05, from, to], C.slate)
   s.box([X1 - 0.05, X1, head, head + 0.09, from - 0.09, to + 0.09], C.cream).box([X1 - 0.05, X1, foot, head, from - 0.09, from], C.cream).box([X1 - 0.05, X1, foot, head, to, to + 0.09], C.cream)
-  for (let i = 0; i < 4; i++) {
+  if (!closed) for (let i = 0; i < 4; i++) {
     const z = from + 0.4 + i * 0.73
     s.box([X1 - 0.24, X1 + 0.2, foot, foot + 0.05, z - 0.27, z + 0.27], '#dfe5e2').box([X1 - 0.21, X1 + 0.17, foot + 0.05, foot + 0.056, z - 0.24, z + 0.24], [C.yellow, C.leaf, '#d9a15c', C.red][i]!)
     // The lamps that keep it warm.
@@ -59,7 +61,7 @@ function floor() {
   return s
 }
 /** What hangs on the walls and stands along them. */
-function dressing() {
+function dressing(closed?: boolean) {
   const s = new Shapes()
   /** Something flat on the end walls, and on the right-hand one. */
   const far = (y0: number, y1: number, a: number, b: number, colour: string, out = 0.02) => s.box([X1 - out, X1, y0, y1, a, b], colour), near = (y0: number, y1: number, a: number, b: number, colour: string, out = 0.02) => s.box([X0, X0 + out, y0, y1, a, b], colour), side = (y0: number, y1: number, a: number, b: number, colour: string, out = 0.02) => s.box([a, b, y0, y1, Z - out, Z], colour)
@@ -83,17 +85,24 @@ function dressing() {
     else if (i === 3) for (let k = 0; k < 7; k++) { const a = -0.9 + k * 0.3; s.bar([m + Math.sin(a) * 0.3, 2.12 - Math.cos(a) * 0.42, Z - 0.03], [m + Math.sin(a + 0.3) * 0.3, 2.12 - Math.cos(a + 0.3) * 0.42, Z - 0.03], 0.12 - Math.abs(k - 3) * 0.02, C.yellow) }
     else { disc(0, 1.85, 0.2, C.leaf); disc(0, 1.85, 0.17, '#e4573f', 0.032); for (let k = 0; k < 5; k++) disc(-0.08 + (k % 3) * 0.08, 1.78 + (k % 2) * 0.1, 0.016, C.dark, 0.034) }
   }
+  if (closed) {
+    // The caretaker's mop, bucket and sign, below the board.
+    s.drum([8.75, 0, 1.55], 0.13, 0.17, 0.3, C.yellow, 12).drum([8.75, 0.27, 1.55], 0.14, 0.14, 0.01, '#8fc7d8', 12).bar([8.78, 0.2, 1.55], [9.3, 1.1, 1.35], 0.03, C.woodLight).ball([8.77, 0.27, 1.55], 0.09, C.white)
+    for (const n of [-1, 1]) s.face(C.yellow, [8.6 + n * 0.15, 0, 2.02 + n * 0.14], [8.6 + n * 0.15, 0, 2.02 + n * 0.14 + 0.3], [8.6, 0.62, 2.29], [8.6, 0.62, 2.05]).face(C.yellow, [8.6, 0.62, 2.05], [8.6, 0.62, 2.29], [8.6 + n * 0.15, 0, 2.02 + n * 0.14 + 0.3], [8.6 + n * 0.15, 0, 2.02 + n * 0.14])
+  }
   // Spare stools, stacked.
   for (const x of [1.95, 6.35]) for (let i = 0; i < 4; i++) s.drum([x, 0.42 + i * 0.09, Z - 0.3], 0.15, 0.15, 0.035, C.orange, 12).drum([x, i ? 0.38 + i * 0.09 : 0, Z - 0.3], 0.02, 0.02, i ? 0.05 : 0.42, C.steel, 6)
   return s
 }
 
+/** A stool upside down on a table. */
+const upturned = (s: Shapes, x: number, z: number, sides = 12) => s.drum([x, 0, z], STOOL.r, STOOL.r, STOOL.seat, C.orange, sides).drum([x, STOOL.seat, z], STOOL.leg, STOOL.leg, STOOL.top - FLOOR - STOOL.seat, C.steel, 6)
 /** A table and its stools. y is 0 on top of the table. */
-function table(s: Shapes, at: [number, number], z = 0) {
+function table(s: Shapes, at: [number, number], z = 0, closed = false) {
   const [a, b] = at, half = TABLE.wide / 2
   s.box([a, b, -TABLE.thick, 0, z - half, z + half], '#2f7ea0', '#4aa3c0').box([a + 0.1, b - 0.1, -0.09, -TABLE.thick, z - 0.3, z + 0.3], C.slate)
   for (const x of [a + 0.3, b - 0.3]) for (const n of [-0.25, 0.25]) s.box([x - 0.03, x + 0.03, FLOOR, -0.06, z + n - 0.03, z + n + 0.03], C.steel)
-  for (const [x, n] of stools(at)) s.drum([x, STOOL.top - 0.035, z + n], STOOL.r, STOOL.r, 0.035, C.orange, z ? 9 : 12).drum([x, FLOOR, z + n], 0.02, 0.02, STOOL.top - 0.035 - FLOOR, C.steel, z ? 4 : 6)
+  for (const [x, n] of stools(at)) if (closed) upturned(s, x, z + Math.sign(n) * 0.19, 9); else s.drum([x, STOOL.top - 0.035, z + n], STOOL.r, STOOL.r, 0.035, C.orange, z ? 9 : 12).drum([x, FLOOR, z + n], 0.02, 0.02, STOOL.top - 0.035 - FLOOR, C.steel, z ? 4 : 6)
 }
 /** Somebody's lunch. Nothing on a tray stands much higher than its rim, so the ball rolls over all of it. */
 function tray(s: Shapes, { x, z, size: [long, high, wide] }: Lunch, dish: number) {
@@ -164,22 +173,23 @@ export class CanteenView {
 
   constructor(id: DayId, coarse: boolean) {
     const day: Day = this.day = DAYS[id], s = new Shapes(), glass = new Shapes()
-    const room = shell().mesh(low()), boards = floor().mesh(low()), more = dressing().mesh(low())
+    const room = shell(day.closed).mesh(low()), boards = floor().mesh(low()), more = dressing(day.closed).mesh(low())
     for (const m of [room, boards, more]) { m.position.y = FLOOR; m.receiveShadow = true }
     // The lunch, on your tables and everybody else's.
     for (const at of day.tables) table(s, at)
     const jug = (x: number, z: number, r = 0.055, high = 0.2) => { s.bar([x, high * 0.8, z + r], [x, high * 0.74, z + r + 0.035], 0.014, C.white).bar([x, high * 0.74, z + r + 0.035], [x, high * 0.3, z + r + 0.03], 0.014, C.white).bar([x, high * 0.3, z + r + 0.03], [x, high * 0.24, z + r - 0.006], 0.014, C.white); glass.drum([x, 0.002, z], r * 0.86, r * 0.9, high * 0.66, '#4db4e6', 14).drum([x, 0, z], r * 0.94, r, high, '#cdeefb', 14) }
     let dish = Object.keys(DAYS).indexOf(id)
-    for (const lunch of day.lunch) if (lunch.prop === 'tray') tray(s, lunch, dish++ % 3); else if (lunch.prop === 'jug') jug(lunch.x, lunch.z); else cartons(s, lunch)
+    for (const lunch of day.lunch) if (lunch.prop === 'tray') tray(s, lunch, dish++ % 3); else if (lunch.prop === 'jug') jug(lunch.x, lunch.z); else if (lunch.prop === 'stool') upturned(s, lunch.x, lunch.z); else cartons(s, lunch)
     for (const row of [-2.15, 2.15]) for (let i = 0; i < 5; i++) {
       const from = -2.4 + i * 2.3 + (row > 0 ? 0.3 : 0)
-      table(s, [from, from + 1.8], row)
+      table(s, [from, from + 1.8], row, day.closed)
+      if (day.closed) continue
       if ((i + (row > 0 ? 1 : 0)) % 3 !== 2) tray(s, { prop: 'tray', x: from + 0.5 + (i % 2) * 0.6, z: row + (i % 2 ? -0.13 : 0.13), size: [0.3, 0.036, 0.4] }, (i + 1) % 3)
       if (i % 2) jug(from + 0.9, row)
       if (i % 3 === 0) s.box([from + 1.42, from + 1.468, 0, 0.128, row + 0.1, row + 0.166], [C.leaf, C.orange, C.red][i % 3]!, '#fbe3b0')
     }
     for (const { what, x, z, r } of day.spills) {
-      const random = mulberry32(Math.round(x * 100)), n = 22, edge = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, q = r * (0.95 + 0.09 * Math.sin(a * 3 + x) + random() * 0.05); return [x + Math.cos(a) * q, z + Math.sin(a) * q] as const }), [top, rim] = what === 'custard' ? ['#ffd65c', '#e8b32f'] : ['#ffffff', '#d5e6ea']
+      const random = mulberry32(Math.round(x * 100)), n = 22, edge = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, q = r * (0.95 + 0.09 * Math.sin(a * 3 + x) + random() * 0.05); return [x + Math.cos(a) * q, z + Math.sin(a) * q] as const }), [top, rim] = { custard: ['#ffd65c', '#e8b32f'], milk: ['#ffffff', '#d5e6ea'], polish: ['#8fd3df', '#c9eef2'] }[what] as [string, string]
       edge.forEach(([a, c], i) => { const [b, d] = edge[(i + 1) % n]!; s.face(top, [x, 0.005, z], [b, 0.004, d], [a, 0.004, c]).face(rim, [a, 0.004, c], [b, 0.004, d], [b + (b - x) * 0.03, 0.0004, d + (d - z) * 0.03], [a + (a - x) * 0.03, 0.0004, c + (c - z) * 0.03]) })
     }
     const things = s.mesh(low()), jugs = glass.mesh(low({ transparent: true, opacity: 0.6, depthWrite: false }))

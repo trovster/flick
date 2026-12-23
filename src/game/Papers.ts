@@ -41,6 +41,7 @@ const STORIES = [
   'It was going in until the custard, said a spokesperson for the paper, which began the day as a shopping list. The custard has declined to apologise.',
   'Experts advise a relaxed finger and a careful look at the trays. Allow for the roll, they warn, and then allow for it a little more.',
   'Two juice boxes were knocked over during second sitting. Both have since been stood up again and are said to be comfortable.',
+  'A pupil was seen in the canteen on Saturday, when it is shut. Staff are not sure why, and nobody has had the heart to ask. The stools were up at the time.',
   'Outlook: mostly level, with gaps between the tables and a patch of milk moving in on Thursday. Chance of a second helping, one hundred per cent.',
 ]
 function news(pen: Pen, page: number) {

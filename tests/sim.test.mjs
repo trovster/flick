@@ -84,7 +84,7 @@ for (const [id, day] of days) test(`${day.name}: from anywhere on the tables, yo
 })
 test('600 random flicks all stop within 8 s, on a table or the floor and never inside anything', () => {
   for (let i = 0; i < 600; i++) {
-    const day = days[i % 5][1], play = new P.Play(day), [a, b] = day.tables[i % day.tables.length]
+    const day = days[i % days.length][1], play = new P.Play(day), [a, b] = day.tables[i % day.tables.length]
     place(play, a + 0.1 + random() * (b - a - 0.2), (random() - 0.5) * 0.7, 0.3)
     play.ball.asleep = false
     play.flick({ power: random(), heading: (random() - 0.5) * 1.5 })

@@ -6,7 +6,7 @@
 
 A game about flicking paper, built with three.js. Crumple a sheet into a ball, flick it across the lunch tables of the school canteen, and put it between two juice boxes in as few flicks as you can.
 
-There are five days, each with its own lunch in the way, and nine papers: lined, graph, newspaper and six colours.
+There are six days, each with its own lunch in the way, and nine papers: lined, graph, newspaper and six colours.
 
 | Day | What's in the way |
 | --- | --- |
@@ -14,9 +14,10 @@ There are five days, each with its own lunch in the way, and nine papers: lined,
 | Tuesday | A tray and a jug of water |
 | Wednesday | A third table, two trays and a pool of custard |
 | Thursday | Two jugs, a tray and some spilt milk |
-| Friday | A wall of milk cartons, two trays, a jug, more custard and the narrowest goal |
+| Friday | A wall of milk cartons, two trays, a jug, more custard |
+| Weekend | The canteen is shut, so why are you even here? Stools up on the tables, wet floor polish and the narrowest goal |
 
-The ball bounces and rolls on from where it lands. Trays knock it about, custard stops it dead and milk lets it slide. If it falls off the table, it goes back to where it was, and the flick still counts. A hard hit knocks a juice box over, but it stands up again. You can go through from either side and at any height. Your best is saved for each day, and adds up to a best week once you've done all five.
+The ball bounces and rolls on from where it lands. Trays knock it about, custard stops it dead, and milk and polish let it slide. If it falls off the table, it goes back to where it was, and the flick still counts. A hard hit knocks a juice box over, but it stands up again. You can go through from either side and at any height. Your best is saved for each day, and adds up to a best week once you've done all six.
 
 | | Touch | Mouse | Keyboard |
 | --- | --- | --- | --- |
@@ -37,7 +38,7 @@ Use Node 24 (`.nvmrc`). Run `npm ci`, then `npm run dev`. `npm test` checks the 
 
 Add these to the URL to jump to a view:
 
-- `?day=monday|tuesday|wednesday|thursday|friday` and `?paper=lined|graph|news|red|orange|yellow|green|blue|pink` choose for you.
+- `?day=monday|tuesday|wednesday|thursday|friday|weekend` and `?paper=lined|graph|news|red|orange|yellow|green|blue|pink` choose for you.
 - `?at=flick` skips the opening, and `?at=goal` starts just in front of the juice boxes.
 - `?touch` shows the touch hints on a computer.
 - `?stats` shows the frame rate, the triangles and where the ball is.

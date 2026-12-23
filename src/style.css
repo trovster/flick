@@ -47,7 +47,7 @@ button:active { scale: 0.97; }
 .make .panel { pointer-events: auto; width: min(100%, 430px); padding: 14px 16px 16px; display: grid; gap: 10px; container-type: inline-size; }
 legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
 .papers div { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
-.days div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.days div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .days legend { width: 100%; } #week { float: right; font-weight: 400; }
 label { position: relative; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 label input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }

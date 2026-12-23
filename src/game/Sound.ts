@@ -119,7 +119,7 @@ export class Sound {
     else if (what === 'jug') { for (const [f, l] of [[1480, 0.09], [2350, 0.05], [3720, 0.03]] as const) this.tone(f, f * 0.995, 0.4, l * (0.3 + strength), 0, 'triangle'); this.rustle(4, 0.06, 0.2 * strength, false) }
     else if (what === 'carton') { this.tone(260, 170, 0.09, 0.24 * strength); this.burst({ level: 0.55 * strength, long: 0.08, from: 1300, to: 600, q: 1.1 }) }
     else if (what === 'topple') { this.tone(210, 120, 0.12, 0.2, 0.22); this.burst({ level: 0.4, long: 0.1, from: 1100, to: 500, q: 1, after: 0.22 }) }
-    else if (what === 'custard' || what === 'milk') { this.burst({ level: 0.5, long: 0.16, from: 900, to: 260, q: 2.4, attack: 0.004 }); this.tone(190, 88, 0.14, 0.16) }
+    else if (what === 'custard' || what === 'milk' || what === 'polish') { this.burst({ level: 0.5, long: 0.16, from: 900, to: 260, q: 2.4, attack: 0.004 }); this.tone(190, 88, 0.14, 0.16) }
     else if (what === 'off') this.tone(520, 190, 0.5, 0.05, 0.05, 'triangle')
     else if (what === 'goal') {
       // Two squirts of juice, the drips, and two notes that are higher the fewer flicks it took.

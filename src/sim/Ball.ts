@@ -17,7 +17,7 @@ const LOFT = 38 * Math.PI / 180
 export const NEAR = 0.35
 export const FAR = 2.4
 /** How each surface treats the ball: its bounce, how much speed a bounce keeps along it, and how quickly rolling slows down. */
-const FEEL: Record<Hit, [bounce: number, keep: number, slow: number]> = { table: [0.35, 0.8, 3.5], tray: [0.3, 0.75, 4], jug: [0.35, 0.8, 3.5], carton: [0.35, 0.8, 3.5], stool: [0.35, 0.8, 3.5], floor: [0.35, 0.8, 3.5], custard: [0, 0.3, 14], milk: [0.25, 0.97, 0.8] }
+const FEEL: Record<Hit, [bounce: number, keep: number, slow: number]> = { table: [0.35, 0.8, 3.5], tray: [0.3, 0.75, 4], jug: [0.35, 0.8, 3.5], carton: [0.35, 0.8, 3.5], stool: [0.35, 0.8, 3.5], floor: [0.35, 0.8, 3.5], custard: [0, 0.3, 14], milk: [0.25, 0.97, 0.8], polish: [0.25, 0.97, 0.8] }
 
 export interface Ball {
   p: Vec

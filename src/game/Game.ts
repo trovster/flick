@@ -161,7 +161,7 @@ export class Game {
     const option = (group: 'paper' | 'day', id: string, name: string, checked: boolean, body: HTMLElement) => {
       const label = document.createElement('label'), input = Object.assign(document.createElement('input'), { type: 'radio', name: group, value: id, checked })
       label.append(input, body); input.setAttribute('aria-label', name); label.title = name
-      if (group === 'day') label.append(DAYS[id as DayId].short)
+      if (group === 'day') label.append(DAYS[id as DayId].name)
       input.addEventListener('change', () => { if (group === 'paper') { this.paper = id as PaperId; this.ball.setPaper(this.paper) } else { this.day = id as DayId; this.enter() } this.wake(); this.sound?.tap(); this.keep() }, { signal: this.controller.signal })
       this.root.querySelector(`.${group}s div`)!.append(label)
     }
@@ -184,9 +184,9 @@ export class Game {
     }
     this.badges()
   }
-  /** Your best on the picture of each day, and the whole week once you've done all five. */
+  /** Your best on the picture of each day, and the whole week once you've done all six. */
   private badges() {
-    this.root.querySelectorAll('.days b').forEach((b, i) => { b.textContent = this.best[DAY_IDS[i]!]?.toString() ?? '' })
+    this.root.querySelectorAll('.days b').forEach((b, i) => { const n = this.best[DAY_IDS[i]!]; b.textContent = n ? `Best ${n}` : '' })
     byId('week').textContent = this.week ? `Best week: ${count(this.week)}` : ''
   }
   private get week() { const all = DAY_IDS.map(id => this.best[id]); return all.every(n => n) ? all.reduce<number>((a, b) => a + b!, 0) : 0 }
@@ -266,7 +266,7 @@ export class Game {
   private finish() {
     const { flicks, best } = this.play, { name } = DAYS[this.day], next = DAY_IDS[DAY_IDS.indexOf(this.day) + 1], { week } = this
     byId('result').textContent = flicks === 1 ? 'Down in one.' : `${name} in ${flicks}.`
-    byId('total').textContent = (this.before && flicks < this.before ? `That’s your best ${name} yet.` : this.before ? `Your best is ${best}.` : 'Straight through the juice boxes.') + (!next && week ? ` Your best week is ${count(week)}.` : '')
+    byId('total').textContent = (this.before && flicks < this.before ? `That’s your best ${name} yet.` : this.before ? `Your best is ${best}.` : 'Straight through the juice boxes.') + (next ? '' : week ? ` Your best week is ${count(week)}. Now go home.` : ' Now go home.')
     byId('next').querySelector('span')!.textContent = next ? 'Next Day' : 'New Week'
     this.go('done')
     // So that Enter carries on. A finger doesn't need the ring around it.
