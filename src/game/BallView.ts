@@ -88,8 +88,8 @@ export class BallView {
     top.frustumCulled = under.frustumCulled = false
     this.root.add(top, under)
   }
-  setPaper(id: PaperId) {
-    for (const [material, back] of [[this.front, false], [this.back, true]] as const) { material.map?.dispose(); material.map = texture(id, back) as Texture; material.needsUpdate = true }
+  setPaper(id: PaperId, closed = false) {
+    for (const [material, back] of [[this.front, false], [this.back, true]] as const) { material.map?.dispose(); material.map = texture(id, back, closed) as Texture; material.needsUpdate = true }
   }
   crumple(t: number) { if (t !== this.rough) this.low = this.sheet.crumple(this.rough = t) }
   /** Lies it flat again, ready to crumple. */

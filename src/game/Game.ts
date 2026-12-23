@@ -110,7 +110,7 @@ export class Game {
     this.day = options.day ?? kept.day ?? 'monday'; this.paper = options.paper ?? kept.paper ?? 'lined'
     this.dots.frustumCulled = false; this.dots.renderOrder = 4
     this.scene.add(this.ball.root, this.trail.mesh, this.dots)
-    this.choices(); this.ball.setPaper(this.paper); this.enter()
+    this.choices(); this.enter()
 
     const { signal } = this.controller, on = (id: string, act: () => void) => byId(id).addEventListener('click', e => {
       // After a click or a tap, Space flicks again instead of pressing the button.
@@ -162,7 +162,7 @@ export class Game {
       const label = document.createElement('label'), input = Object.assign(document.createElement('input'), { type: 'radio', name: group, value: id, checked })
       label.append(input, body); input.setAttribute('aria-label', name); label.title = name
       if (group === 'day') label.append(DAYS[id as DayId].name)
-      input.addEventListener('change', () => { if (group === 'paper') { this.paper = id as PaperId; this.ball.setPaper(this.paper) } else { this.day = id as DayId; this.enter() } this.wake(); this.sound?.tap(); this.keep() }, { signal: this.controller.signal })
+      input.addEventListener('change', () => { if (group === 'paper') { this.paper = id as PaperId; this.ball.setPaper(this.paper, this.play.day.closed) } else { this.day = id as DayId; this.enter() } this.wake(); this.sound?.tap(); this.keep() }, { signal: this.controller.signal })
       this.root.querySelector(`.${group}s div`)!.append(label)
     }
     for (const id of PAPER_IDS) {
@@ -197,6 +197,8 @@ export class Game {
     this.scene.add(this.canteen.root)
     this.canteen.focus(true)
     this.clear()
+    // The newspaper has a weekend edition.
+    this.ball.setPaper(this.paper, this.play.day.closed)
   }
   /** A flat sheet at the start of the first table. */
   private clear() {

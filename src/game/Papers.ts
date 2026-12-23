@@ -44,15 +44,19 @@ const STORIES = [
   'A pupil was seen in the canteen on Saturday, when it is shut. Staff are not sure why, and nobody has had the heart to ask. The stools were up at the time.',
   'Outlook: mostly level, with gaps between the tables and a patch of milk moving in on Thursday. Chance of a second helping, one hundred per cent.',
 ]
-function news(pen: Pen, page: number) {
+/** The front page is different at the weekend, when the canteen is closed. */
+function news(pen: Pen, page: number, closed: boolean) {
   const serif = 'Georgia, "Times New Roman", serif', ink = '#3d3a36', random = mulberry32(page + 4)
   const text = (words: string, x: number, y: number, size: number, style = '') => { pen.font = `${style} ${size}px ${serif}`; pen.fillText(words, x, y) }
+  // The story under the headline comes first.
+  let lead = closed && !page ? STORIES.find(story => story.includes('Saturday')) : undefined
   /** Fills a column with stories, and returns nothing: it stops at the bottom. */
   const column = (x: number, top: number, bottom: number, width: number) => {
     pen.font = `2.5px ${serif}`; pen.textAlign = 'left'
     let y = top
     while (y < bottom) {
-      const words = STORIES[Math.floor(random() * STORIES.length)]!.split(' ')
+      const words = (lead ?? STORIES[Math.floor(random() * STORIES.length)]!).split(' ')
+      lead = undefined
       let row = '  '
       for (const word of words) {
         if (pen.measureText(row + word).width > width) { if (y < bottom) pen.fillText(row, x, y); y += 3.3; row = '' }
@@ -65,11 +69,12 @@ function news(pen: Pen, page: number) {
   pen.fillStyle = ink; pen.textAlign = 'center'
   const [title, headline, second] = page
     ? ['Sport', 'Down in one, says pupil', 'Dinner staff “have seen better”']
+    : closed ? ['The Lunch Times', 'Pupil seen in canteen on Saturday', '“We’re shut,” say dinner staff']
     : ['The Lunch Times', 'Ball just misses juice box', '“It was the custard,” says flicker']
   text(title, WIDE / 2, 22, page ? 15 : 19, 'bold')
   line(pen, 10, 27, WIDE - 10, 27, ink, 0.6); line(pen, 10, 33, WIDE - 10, 33, ink, 0.3)
   text('Second sitting edition  ·  Free to anyone who can flick it', WIDE / 2, 31.3, 2.8, 'italic')
-  text(headline, WIDE / 2, 50, 15, 'bold')
+  text(headline, WIDE / 2, 50, closed && !page ? 10.9 : 15, 'bold')
   text(second, WIDE / 2, 59, 6, 'italic')
   // A picture made of dots: a ball on its way between two juice boxes.
   const left = page ? 78 : 10, right = left + 122, top = 66, bottom = 146
@@ -83,12 +88,12 @@ function news(pen: Pen, page: number) {
   for (let i = 0; i < 3; i++) column(10 + i * 65, 156, 218, 60)
   line(pen, 10, 222, WIDE - 10, 222, ink, 0.4)
   pen.textAlign = 'left'
-  text(page ? 'Peas roll further, study finds' : 'Weather: custard, later', 10, 231, 7.5, 'bold')
+  text(page ? 'Peas roll further, study finds' : closed ? 'Weather: lovely, outside' : 'Weather: custard, later', 10, 231, 7.5, 'bold')
   for (let i = 0; i < 3; i++) column(10 + i * 65, 238, 290, 60)
 }
 
 /** Draws one side of a sheet, with its top edge at the top. */
-function draw(id: PaperId, back: boolean) {
+function draw(id: PaperId, back: boolean, closed: boolean) {
   const canvas = document.createElement('canvas')
   canvas.width = WIDE * DOTS; canvas.height = LONG * DOTS
   const pen = canvas.getContext('2d')!, paper = PAPERS[id]
@@ -97,7 +102,7 @@ function draw(id: PaperId, back: boolean) {
   pen.fillRect(0, 0, WIDE, LONG)
   if (id === 'lined') lined(pen)
   if (id === 'graph') graph(pen)
-  if (id === 'news') news(pen, back ? 1 : 0)
+  if (id === 'news') news(pen, back ? 1 : 0, closed)
   // Faint fibres, so that plain paper isn't flat colour.
   const random = mulberry32(back ? 5 : 6)
   for (let i = 0; i < 2600; i++) {
@@ -108,13 +113,13 @@ function draw(id: PaperId, back: boolean) {
 }
 
 const drawn = new Map<string, HTMLCanvasElement>()
-export function sheet(id: PaperId, back = false) {
-  const key = id + back
-  if (!drawn.has(key)) drawn.set(key, draw(id, back))
+export function sheet(id: PaperId, back = false, closed = false) {
+  const key = id + back + (id === 'news' && closed)
+  if (!drawn.has(key)) drawn.set(key, draw(id, back, closed))
   return drawn.get(key)!
 }
-export function texture(id: PaperId, back: boolean) {
-  const map = new CanvasTexture(sheet(id, back))
+export function texture(id: PaperId, back: boolean, closed: boolean) {
+  const map = new CanvasTexture(sheet(id, back, closed))
   map.colorSpace = SRGBColorSpace; map.anisotropy = 8
   // Turned over, left is right.
   if (back) { map.wrapS = RepeatWrapping; map.repeat.x = -1; map.offset.x = 1 }
