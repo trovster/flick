@@ -4,6 +4,7 @@
 node brand/make.mjs    # the logo, the loading screen and the icon, as SVG
 npm run artwork        # those, the icons, the social card and the launch images
 npm run startup        # only the launch images
+npm run newspaper      # the flat portrait front page in brand/newspaper.webp
 ```
 
 `npm run artwork` starts its own dev server and needs Playwright's headless Chromium or Chrome (set `CHROME_BIN` to point elsewhere). The launch images need Python with Pillow.
@@ -26,3 +27,5 @@ The logo and tagline are the same width and dead centre in the launch images and
 | Dark blue (panels) | `#182c3c`, 88% |
 
 The canteen's colours are at the top of `src/game/Shapes.ts`, and the papers' are in `src/game/Papers.ts`.
+
+The newspaper command uses the same Chrome setup as artwork. It renders the game’s newspaper canvas directly to a 1050 × 1485 WebP. Copy the result to `source/img/games/flick/newspaper.webp` in games.trovster.com to update the gallery.
