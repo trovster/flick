@@ -4,6 +4,10 @@
 
 > **Lunch is on the line.**
 
+[![Play Flick](play-the-game.svg)](https://flick.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/flick/)
+
 A game about flicking paper, built with three.js. Crumple a sheet into a ball, flick it across the lunch tables of the school canteen, and put it between two juice boxes in as few flicks as you can.
 
 There are six days, each with its own lunch in the way, and nine papers: lined, graph, newspaper and six colours.
